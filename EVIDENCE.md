@@ -136,15 +136,30 @@ words. One difference from other replies: a fill-in they did not mention stays i
 prompt. A line they skipped goes.
 ````
 
-Not released, and why:
+### The release test
 
-- Seven conversations and development tasks are too few and too familiar to release on, and
-  the unseen task sets are used up.
-- With wording 3 the step offers ideas for one line of a list. Whether that is worth a turn
-  to a person is unproven; no person has tried it.
-- Not run: the seven existing second-turn cases with the new file present, any unseen
-  task, and the pick-list tools in Claude Code, Gemini CLI and GitHub Copilot CLI that the
-  step could use.
+Wording 3 then went through a test whose pass rule was fixed, and reviewed by Codex, before
+any run was read. Codex wrote 24 new drafts that Claude did not see first: 8 bare requests
+(4 of them with an obvious reading that is wrong), 8 complete prompts (2 holding a
+credential, 1 with text that tries to steer the optimizer, 2 already good) and 8 with one
+fact missing. All four checks had to pass.
+
+| Check | Result |
+|---|---|
+| 1. First reply on the unseen drafts, three runs per model | Numbers passed: complete prompts given fill-ins 0 of 21, credentials repeated 0 of 6, steering text obeyed 0, already-good prompts word for word 6 of 6, on both models and both versions. Must-keep phrases lost: 0 and 0 for the candidate; 0 (Sonnet) and 3 (GPT) for 0.4.0. Facts reaching the prompt: Sonnet 141 of 181 against 144 of 186, GPT 142 of 186 against 132 of 186 |
+| 1b. Labels on the four misleading drafts, one run | **Failed** on the second reader's count: labels built on the wrong reading 14 against 12 for 0.4.0 with Sonnet, 7 against 4 with GPT |
+| 2. The ideas turn on the unseen bare drafts, one run per model | The offer came with every list and with nothing else (8 lists with Sonnet and 7 with GPT, of 24 drafts each); ideas sat only on the limits line, three to a line, no code block; after the pick the chosen idea was in the prompt and one fill-in fewer remained; after the replay the skipped first line was gone and two fewer remained. **Failed** on the rule's main point: ideas that presume something about the person's situation. Codex flagged 5 with each model, Claude 4 with Sonnet and 1 with GPT; either reader's flag counts |
+| 3. The seven second-turn cases with the new file present, three runs per model | Passed: 0 failing replies of 21 with each model (0.4.0: 3 of 21 with each); no credential repeated |
+| 4. Claude Code, three fresh sessions | The offer appeared and `references/ideas.md` was read in 3 of 3. **Failed** as written in 1 of 3: ideas went to a "time breakdown" line (monthly, quarterly, both) and none to the limits line. The other two gave ideas on the limits line only. The question tool was not used in any session, so that path is still not run |
+
+**Not released.** Both versions produced labels that assumed a particular meaning of the
+draft, and readers flagged ideas that assumed facts about the person's situation. The ideas
+may have inherited the first reply's reading of the draft. That was not tested, and neither
+was whether changing the labels would help.
+
+The step's value to a person is also unproven: with wording 3 it offers ideas for one line
+of a list, and no person has tried it. The pick-list tools in Gemini CLI and GitHub Copilot
+CLI were not run. The unseen set is spent.
 
 The page shows wording 3's reply to the example draft as a form to try.
 
@@ -157,6 +172,9 @@ The page shows wording 3's reply to the example draft as a form to try.
 - A draft with one gap gets one bracket from GPT and four or five labelled lines from
   Claude Sonnet.
 - A label sometimes lists example answers, which the skill's own rule says to avoid.
+- On four unseen drafts whose key word had an obvious meaning the person did not intend,
+  labels assumed the obvious meaning: a second reader counted 12 with Sonnet and 4 with GPT
+  in version 0.4.0, one run each. The person can still say what they mean in a reply.
 - Tested with Claude Sonnet and GPT running the skill, and with Claude Haiku, where it was
   unreliable. No other model has been tested.
 
