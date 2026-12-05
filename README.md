@@ -62,7 +62,7 @@ way of adding a skill, which we have not run yet.
 | ChatGPT | Skills, Add, Upload from your computer: the same zip | Not yet |
 | Codex CLI | Copy the folder to `.agents/skills/` in a project, or `~/.agents/skills/` | Tested in a project folder |
 | GitHub Copilot CLI | Copy the folder to `.github/skills/` in a project | Tested |
-| Gemini CLI | `gemini skills install https://github.com/omerakben/check-my-prompt.git --path skills/check-my-prompt` | The installer accepted a local copy. Not run: we were not signed in |
+| Gemini CLI | `gemini skills install https://github.com/omerakben/check-my-prompt.git --path skills/check-my-prompt` | This command installed 0.4.0 from this repository. No prompt run yet: we were not signed in |
 | Grok Build | Copy the folder to `~/.grok/skills/` | Not run: we were not signed in |
 | Microsoft 365 Copilot Chat | Agents, More agents, Add, Upload skill: [`downloads/check-my-prompt-copilot.zip`](downloads/check-my-prompt-copilot.zip) | Not yet |
 | Cursor and others that read Agent Skills | Copy the folder to the tool's skills folder (`~/.cursor/skills/`, `.agents/skills/`) | Not yet |
