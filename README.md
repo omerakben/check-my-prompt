@@ -52,12 +52,12 @@ format, and to add nothing but fill-ins.
 
 The skill is the folder [`skills/check-my-prompt`](skills/check-my-prompt). "Tested" below
 means we installed this version there and ran prompts through it: so far that is Claude
-Code, the Codex CLI and the GitHub Copilot CLI. The rest are each assistant's documented
+Code (installed from this repository), the Codex CLI and the GitHub Copilot CLI. The rest are each assistant's documented
 way of adding a skill, which we have not run yet.
 
 | Assistant | How | Status |
 |---|---|---|
-| Claude Code | `claude plugin marketplace add omerakben/check-my-prompt`, then `claude plugin install check-my-prompt@omerakben`. Or copy the folder to `~/.claude/skills/` | Tested as a copied skill and as a plugin loaded from a local folder. The two marketplace commands: not yet |
+| Claude Code | `claude plugin marketplace add omerakben/check-my-prompt`, then `claude plugin install check-my-prompt@omerakben`. Or copy the folder to `~/.claude/skills/` | Tested: both commands, run against this repository, then drafts through the installed plugin; also as a copied skill |
 | Claude Desktop and claude.ai | Upload [`downloads/check-my-prompt.zip`](downloads/check-my-prompt.zip) as a custom skill; Claude's help page [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) has the current steps | Not yet |
 | ChatGPT | Skills, Add, Upload from your computer: the same zip | Not yet |
 | Codex CLI | Copy the folder to `.agents/skills/` in a project, or `~/.agents/skills/` | Tested in a project folder |
