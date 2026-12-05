@@ -53,12 +53,12 @@ p { margin: 0 0 1rem; }
 .lede { font-size: 1.2rem; color: var(--muted); max-inline-size: 38rem; }
 .name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; color: var(--accent); margin: 0 0 0.75rem; }
 a { color: var(--accent); text-underline-offset: 0.15em; }
-a:focus-visible, button:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, .scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875rem; }
 code { background: var(--panel); padding: 0.1em 0.35em; border-radius: 0.25rem; }
 .sample { margin: 1rem 0 1.25rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--panel); }
 .sample header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.75rem; border-block-end: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
-pre { margin: 0; padding: 0.9rem 0.75rem; overflow-x: auto; line-height: 1.5; }
+pre { margin: 0; padding: 0.9rem 0.75rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 pre code { background: none; padding: 0; }
 mark { background: var(--mark); color: inherit; padding: 0 0.15em; border-radius: 0.15rem; }
 .copy { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -78,6 +78,27 @@ ul { padding-inline-start: 1.2rem; margin: 0 0 1rem; }
 li { margin-block-end: 0.4rem; }
 .note { color: var(--muted); font-size: 0.95rem; }
 footer { padding-block: 2rem 3rem; color: var(--muted); font-size: 0.9rem; border-block-start: 1px solid var(--line); }
+.badge { display: inline-block; font-size: 0.8rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 1rem; padding: 0.05rem 0.6rem; margin-block-end: 0.5rem; }
+.try { --target: 1.75rem; margin: 1rem 0 1.25rem; }
+@media (pointer: coarse) { .try { --target: 2.75rem; } }
+.try fieldset { border: 1px solid var(--line); border-radius: 0.5rem; margin: 0 0 0.75rem; padding: 0.6rem 0.75rem 0.75rem; min-inline-size: 0; }
+.try legend { font-weight: 600; padding-inline: 0.3rem; }
+.try .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 0.4rem; }
+.try label.text { display: block; font-size: 0.9rem; color: var(--muted); margin-block-end: 0.2rem; }
+.try input[type="text"] {
+  inline-size: 100%; min-block-size: var(--target); padding: 0.35rem 0.5rem; font: inherit; font-size: max(1rem, 1em);
+  color: var(--ink); background: var(--paper); border: 1px solid var(--muted); border-radius: 0.35rem;
+}
+.try input[type="text"]:focus-visible, .try input[type="radio"]:focus-visible, .try input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.try details { margin-block-start: 0.6rem; }
+.try summary { inline-size: fit-content; min-block-size: var(--target); display: flex; align-items: center; gap: 0.4rem; cursor: pointer; color: var(--accent); font-weight: 600; }
+.try summary::before { content: "+"; inline-size: 1ch; }
+.try details[open] summary::before { content: "\2212"; }
+.try summary::-webkit-details-marker { display: none; }
+.try label.pick { display: flex; align-items: center; gap: 0.5rem; min-block-size: var(--target); }
+.try input[type="text"] + label.pick { margin-block-start: 0.3rem; }
+.try input[type="radio"], .try input[type="checkbox"] { accent-color: var(--accent); flex: none; inline-size: 1.1rem; block-size: 1.1rem; margin: 0; }
+.try .status { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 0; }
 @media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
 </style>
 </head>
@@ -99,7 +120,7 @@ footer { padding-block: 2rem 3rem; color: var(--muted); font-size: 0.9rem; borde
         <span class="tip" role="status"></span>
       </span>
     </header>
-    <pre tabindex="0" aria-label="Example draft"><code id="draft">check my prompt: "build a dashboard shows the 2026 earnings and loses"</code></pre>
+    <pre><code id="draft">check my prompt: "build a dashboard shows the 2026 earnings and loses"</code></pre>
   </div>
   <p>This came back from Claude Code (Sonnet), unedited:</p>
   <div class="sample">
@@ -110,7 +131,7 @@ footer { padding-block: 2rem 3rem; color: var(--muted); font-size: 0.9rem; borde
         <span class="tip" role="status"></span>
       </span>
     </header>
-    <pre tabindex="0" aria-label="Returned prompt"><code id="result">build a dashboard that shows the 2026 earnings and losses
+    <pre><code id="result">build a dashboard that shows the 2026 earnings and losses
 Where the data comes from (file, spreadsheet, database, API, or I'll paste it): <mark>[not supplied]</mark>
 What an earnings or loss entry looks like (columns or fields, currency, time period such as monthly): <mark>[not supplied]</mark>
 What I want to see on it (totals, trends, breakdown by category, anything else): <mark>[not supplied]</mark>
@@ -118,6 +139,88 @@ Tool or stack to build it in: <mark>[not supplied]</mark>
 Anything it must include or avoid (length, tone, format or other limits): <mark>[not supplied]</mark></code></pre>
   </div>
   <p>It fixed the two typos, kept your sentence, and asked for the things a dashboard cannot be built without. Reply with what you know in plain words and it returns the finished prompt, or fill the lines in yourself. Then send that prompt in a new chat.</p>
+
+  <h2>What happens if you send the draft as it is</h2>
+  <p>We sent that same sentence, unedited, to two models in a plain chat with no tools, five times each, and read every reply.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="What two models did with the unedited draft">
+  <table>
+    <thead><tr><th scope="col">In 5 runs each</th><th scope="col">Claude Sonnet</th><th scope="col">GPT</th></tr></thead>
+    <tbody>
+      <tr><td>What it made</td><td>A complete web page with charts: 5 of 5</td><td>An empty table to fill in: 5 of 5</td></tr>
+      <tr><td>The figures</td><td>Made-up sample numbers, labelled as samples: 4 of 5. Empty until you press "Load sample data": 1 of 5</td><td>Left blank: 5 of 5</td></tr>
+      <tr><td>Decided for you</td><td>That you log single transactions, plus for earnings and minus for losses: 5 of 5. A chart library loaded from the internet: 3 of 5</td><td>"Losses" became "expenses": 3 of 5. Monthly rows: 4 of 5, quarterly: 1 of 5. Said it assumed a business: 2 of 5</td></tr>
+      <tr><td>Asked before answering</td><td class="num">0 of 5</td><td class="num">0 of 5</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>One sentence, two different things, and no question first. Sonnet decided what kind of record you keep and filled it with made-up sample numbers. GPT left the numbers blank, but chose the layout and, in 3 of 5 runs, turned losses into expenses. All ten replies asked for your figures only after answering. Five runs per model on one draft show what can happen, not how often.</p>
+
+  <h2 id="ideas">Being tested: ideas for the lines that are choices</h2>
+  <p class="badge">Not in the released skill yet</p>
+  <p>Most of the lines the skill adds are facts only you have. A few are choices you may not have made. In a version we are testing, you can reply <code>ideas</code> and get a few possibilities for the choices, and none for the facts: a suggested fact would be one more guess. Try it on the same draft. The lines and the ideas are what Sonnet returned with the test version, unedited.</p>
+  <form class="try" id="try" aria-labelledby="ideas">
+    <fieldset>
+      <legend>Data to show (source, file format, columns or figures)</legend>
+      <p class="hint" id="hint1">Only you know this, so there are no ideas here.</p>
+      <label class="text" for="line1">In your words</label>
+      <input type="text" id="line1" name="line1" aria-describedby="hint1" autocomplete="off">
+      <label class="pick"><input type="checkbox" name="skip1"> Let the next assistant decide (removes this line)</label>
+    </fieldset>
+    <fieldset>
+      <legend>What the earnings and losses cover (company, business unit, account or product)</legend>
+      <p class="hint" id="hint2">Only you know this, so there are no ideas here.</p>
+      <label class="text" for="line2">In your words</label>
+      <input type="text" id="line2" name="line2" aria-describedby="hint2" autocomplete="off">
+      <label class="pick"><input type="checkbox" name="skip2"> Let the next assistant decide (removes this line)</label>
+    </fieldset>
+    <fieldset>
+      <legend>Tool or stack to build it in</legend>
+      <p class="hint" id="hint3">Only you know this, so there are no ideas here.</p>
+      <label class="text" for="line3">In your words</label>
+      <input type="text" id="line3" name="line3" aria-describedby="hint3" autocomplete="off">
+      <label class="pick"><input type="checkbox" name="skip3"> Let the next assistant decide (removes this line)</label>
+    </fieldset>
+    <fieldset>
+      <legend>Who will use it</legend>
+      <p class="hint" id="hint4">Only you know this, so there are no ideas here.</p>
+      <label class="text" for="line4">In your words</label>
+      <input type="text" id="line4" name="line4" aria-describedby="hint4" autocomplete="off">
+      <label class="pick"><input type="checkbox" name="skip4"> Let the next assistant decide (removes this line)</label>
+    </fieldset>
+    <fieldset>
+      <legend>Anything it must include or avoid (length, tone, format or other limits)</legend>
+      <p class="hint" id="hint5">This one is a choice about how the result should look, so it can have ideas.</p>
+      <label class="text" for="line5">In your words</label>
+      <input type="text" id="line5" name="line5" aria-describedby="hint5" autocomplete="off">
+      <label class="pick"><input type="checkbox" name="skip5"> Let the next assistant decide (removes this line)</label>
+      <details>
+        <summary>Show ideas</summary>
+        <label class="pick"><input type="radio" name="pick5" value="" checked> No idea picked</label>
+        <label class="pick"><input type="radio" name="pick5" value="A single page with key figures and a few charts"> A single page with key figures and a few charts</label>
+        <label class="pick"><input type="radio" name="pick5" value="Several sections or tabs, such as by month or quarter"> Several sections or tabs, such as by month or quarter</label>
+        <label class="pick"><input type="radio" name="pick5" value="Mostly tables, with few or no charts"> Mostly tables, with few or no charts</label>
+      </details>
+    </fieldset>
+  </form>
+  <div class="sample">
+    <header>
+      <span>Your prompt</span>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="built">Copy<span class="visually-hidden"> your prompt</span></button>
+        <span class="tip" role="status"></span>
+      </span>
+    </header>
+    <pre><code id="built">build a dashboard that shows the 2026 earnings and losses
+Data to show (source, file format, columns or figures): <mark>[not supplied]</mark>
+What the earnings and losses cover (company, business unit, account or product): <mark>[not supplied]</mark>
+Tool or stack to build it in: <mark>[not supplied]</mark>
+Who will use it: <mark>[not supplied]</mark>
+Anything it must include or avoid (length, tone, format or other limits): <mark>[not supplied]</mark></code></pre>
+  </div>
+  <p class="status" id="try-status" role="status"></p>
+  <noscript><p class="note">The prompt above updates as you type only when JavaScript is on.</p></noscript>
+  <p>A line that still says <mark>[not supplied]</mark> tells the next assistant that the fact is missing, so it can ask you. That is the point of the whole skill: a gap you can see is better than a guess you cannot.</p>
+  <p class="note">Why it is not released: the first wording we tried made the skill add fill-ins to prompts that were already complete, and the second let GPT offer ideas for facts, including a guess at what "the transfer" meant in a note to payroll. The third is shown here. We tried it on seven drafts, once per model; five of them got a list, and on all five both Sonnet and GPT offered ideas only on the last line, about how the result should look or read. That is too few to release on. In a chat the ideas arrive as a short lettered list. Claude Code, Gemini CLI and GitHub Copilot CLI have a built-in pick-list an assistant can use for them; we have not run that part.</p>
 
   <h2>What comes back</h2>
   <div class="scroll" tabindex="0" role="region" aria-label="What comes back for each kind of draft">
@@ -163,7 +266,7 @@ Anything it must include or avoid (length, tone, format or other limits): <mark>
         <span class="tip" role="status"></span>
       </span>
     </header>
-    <pre tabindex="0" aria-label="Claude Code install commands"><code id="install-claude">claude plugin marketplace add omerakben/check-my-prompt
+    <pre><code id="install-claude">claude plugin marketplace add omerakben/check-my-prompt
 claude plugin install check-my-prompt@omerakben</code></pre>
   </div>
   <div class="sample">
@@ -174,7 +277,7 @@ claude plugin install check-my-prompt@omerakben</code></pre>
         <span class="tip" role="status"></span>
       </span>
     </header>
-    <pre tabindex="0" aria-label="Gemini CLI install command"><code id="install-gemini">gemini skills install https://github.com/omerakben/check-my-prompt.git --path skills/check-my-prompt</code></pre>
+    <pre><code id="install-gemini">gemini skills install https://github.com/omerakben/check-my-prompt.git --path skills/check-my-prompt</code></pre>
   </div>
   <p>For ChatGPT, Claude Desktop, Codex, Grok Build, GitHub Copilot, Microsoft 365 Copilot and Cursor, the <a href="https://github.com/omerakben/check-my-prompt#install">install table</a> has the steps, and says which of them we have run ourselves and which we have not.</p>
   <p class="note">Put your draft in quotes, use a full-size model, and read what comes back before you send it.</p>
@@ -228,6 +331,51 @@ if ('CommandEvent' in window) {
     const target = document.getElementById(button.getAttribute('commandfor'));
     if (target) copy(button, target);
   });
+}
+
+const form = document.getElementById('try');
+if (form) {
+  const built = document.getElementById('built');
+  const status = document.getElementById('try-status');
+  const first = built.textContent.split('\n')[0];
+  const lines = [...form.querySelectorAll('fieldset')].map((set) => ({
+    label: set.querySelector('legend').textContent,
+    text: set.querySelector('input[type="text"]'),
+    picks: [...set.querySelectorAll('input[type="radio"]')],
+    skip: set.querySelector('input[type="checkbox"]'),
+  }));
+
+  function render() {
+    built.replaceChildren(first);
+    let open = 0;
+    for (const line of lines) {
+      if (line.skip.checked) continue; // left to the next assistant: the line goes
+      const picked = line.picks.find((pick) => pick.checked);
+      const value = line.text.value.trim() || (picked ? picked.value : '');
+      built.append('\n' + line.label + ': ');
+      if (value) {
+        built.append(value); // typed text goes in as text, never as markup
+      } else {
+        const mark = document.createElement('mark');
+        mark.textContent = '[not supplied]';
+        built.append(mark);
+        open += 1;
+      }
+    }
+    const message = open
+      ? open + (open === 1 ? ' line still says' : ' lines still say') + ' [not supplied].'
+      : 'No line says [not supplied] any more.';
+    if (status.textContent !== message) status.textContent = message;
+  }
+
+  form.addEventListener('input', (event) => {
+    const line = lines.find((each) => each.text === event.target || each.picks.includes(event.target));
+    if (line && event.target.type === 'radio') line.text.value = ''; // a pick replaces typed words
+    if (line && event.target.type === 'text' && line.picks.length) line.picks[0].checked = true; // and typing replaces a pick
+    render();
+  });
+  form.addEventListener('submit', (event) => event.preventDefault());
+  render();
 }
 </script>
 </body>
