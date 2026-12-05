@@ -1,0 +1,17 @@
+{
+  "name": "omerakben",
+  "owner": {
+    "name": "Omer Akben",
+    "url": "https://omerakben.com"
+  },
+  "description": "check-my-prompt: a measured prompt optimizer, as an installable plugin.",
+  "plugins": [
+    {
+      "name": "check-my-prompt",
+      "source": "./",
+      "description": "Turns a rough prompt into one that gets a better answer. It asks for the facts only you have, keeps what you wrote, and leaves a clear prompt alone.",
+      "category": "productivity",
+      "keywords": ["prompt", "prompting", "prompt-engineering", "skills"]
+    }
+  ]
+}

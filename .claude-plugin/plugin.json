@@ -1,0 +1,14 @@
+{
+  "name": "check-my-prompt",
+  "version": "0.4.0",
+  "description": "Turns a rough prompt into one that gets a better answer. It asks for the facts only you have, keeps what you wrote, and leaves a clear prompt alone.",
+  "author": {
+    "name": "Omer Akben",
+    "url": "https://omerakben.com"
+  },
+  "homepage": "https://omerakben.github.io/check-my-prompt/",
+  "repository": "https://github.com/omerakben/check-my-prompt",
+  "license": "MIT",
+  "keywords": ["prompt", "prompting", "prompt-engineering", "skills"],
+  "skills": ["./skills/check-my-prompt"]
+}

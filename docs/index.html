@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>check-my-prompt: a prompt optimizer that asks for what only you know</title>
+<meta name="description" content="A free skill for Claude, ChatGPT, Codex, Gemini, Grok and Copilot. It turns a rough prompt into one that gets a better answer, keeps what you wrote, and leaves a clear prompt alone. Measured, with the failures published.">
+<meta property="og:title" content="check-my-prompt">
+<meta property="og:description" content="A prompt optimizer that asks for the facts only you have, keeps what you wrote, and leaves a clear prompt alone. Free, open source, measured.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://omerakben.github.io/check-my-prompt/">
+<meta name="twitter:card" content="summary">
+<style>
+:root {
+  --paper-light: #fbfaf7; --paper-dark: #14161a;
+  --ink-light: #1c1e21; --ink-dark: #e8e6e1;
+  --muted-light: #5a5f66; --muted-dark: #a3a8b0;
+  --line-light: #dedbd3; --line-dark: #33373e;
+  --panel-light: #f1eee7; --panel-dark: #1d2026;
+  --accent-light: #0b5c4a; --accent-dark: #6fd3b8;
+  --mark-light: #fde9a8; --mark-dark: #5a4a12;
+
+  --paper: var(--paper-light); --ink: var(--ink-light); --muted: var(--muted-light);
+  --line: var(--line-light); --panel: var(--panel-light); --accent: var(--accent-light); --mark: var(--mark-light);
+
+  /* Browsers without light-dark() follow the system setting through the media query. */
+  @media (prefers-color-scheme: dark) {
+    --paper: var(--paper-dark); --ink: var(--ink-dark); --muted: var(--muted-dark);
+    --line: var(--line-dark); --panel: var(--panel-dark); --accent: var(--accent-dark); --mark: var(--mark-dark);
+  }
+  @supports (color: light-dark(white, black)) {
+    --paper: light-dark(var(--paper-light), var(--paper-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --line: light-dark(var(--line-light), var(--line-dark));
+    --panel: light-dark(var(--panel-light), var(--panel-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --mark: light-dark(var(--mark-light), var(--mark-dark));
+  }
+  color-scheme: light dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 1.0625rem/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main, footer { max-inline-size: 46rem; margin-inline: auto; padding-inline: 1.25rem; }
+main { padding-block: 3.5rem 2rem; }
+h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.35rem; line-height: 1.25; margin: 3rem 0 0.75rem; text-wrap: balance; }
+p { margin: 0 0 1rem; }
+.lede { font-size: 1.2rem; color: var(--muted); max-inline-size: 38rem; }
+.name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; color: var(--accent); margin: 0 0 0.75rem; }
+a { color: var(--accent); text-underline-offset: 0.15em; }
+a:focus-visible, button:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.875rem; }
+code { background: var(--panel); padding: 0.1em 0.35em; border-radius: 0.25rem; }
+.sample { margin: 1rem 0 1.25rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--panel); }
+.sample header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.75rem; border-block-end: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+pre { margin: 0; padding: 0.9rem 0.75rem; overflow-x: auto; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+mark { background: var(--mark); color: inherit; padding: 0 0.15em; border-radius: 0.15rem; }
+.copy { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; }
+.copy-button {
+  min-inline-size: 3.5rem; min-block-size: 1.75rem; padding: 0.2rem 0.6rem; font: inherit; font-size: 0.8rem;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 0.35rem; cursor: pointer;
+}
+.tip { font-size: 0.8rem; color: var(--accent); opacity: 0; transition: opacity 0.15s; }
+.copy-button[data-copied] + .tip, .copy-button[data-failed] + .tip { opacity: 1; }
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scroll { overflow-x: auto; margin: 1rem 0 1.25rem; }
+table { border-collapse: collapse; inline-size: 100%; font-size: 0.95rem; }
+th, td { text-align: start; vertical-align: top; padding: 0.55rem 0.75rem 0.55rem 0; border-block-end: 1px solid var(--line); }
+th { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
+td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+ul { padding-inline-start: 1.2rem; margin: 0 0 1rem; }
+li { margin-block-end: 0.4rem; }
+.note { color: var(--muted); font-size: 0.95rem; }
+footer { padding-block: 2rem 3rem; color: var(--muted); font-size: 0.9rem; border-block-start: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="name">check-my-prompt</p>
+  <h1>A prompt optimizer that asks for what only you know</h1>
+  <p class="lede">When a prompt leaves out a fact the assistant cannot guess, the answer is a guess. This skill finds those gaps, asks you for them, keeps what you wrote, and leaves a clear prompt alone.</p>
+  <p>It is a small folder of Markdown in the Agent Skills format that Claude, ChatGPT, Codex, Gemini, Grok and Copilot read, and it runs on the model you already use. No server, no API key, no account. Free and open source. So far we have run it in Claude Code, the Codex CLI and the GitHub Copilot CLI.</p>
+  <p><a href="https://github.com/omerakben/check-my-prompt">Get it on GitHub</a> · <a href="https://github.com/omerakben/check-my-prompt/blob/main/EVIDENCE.md">What was measured</a></p>
+
+  <h2>See it work</h2>
+  <p>Type this, with your draft inside the quotes:</p>
+  <div class="sample">
+    <header>
+      <span>You type</span>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="draft">Copy<span class="visually-hidden"> the example draft</span></button>
+        <span class="tip" role="status"></span>
+      </span>
+    </header>
+    <pre tabindex="0" aria-label="Example draft"><code id="draft">check my prompt: "build a dashboard shows the 2026 earnings and loses"</code></pre>
+  </div>
+  <p>This came back from Claude Code (Sonnet), unedited:</p>
+  <div class="sample">
+    <header>
+      <span>You get</span>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="result">Copy<span class="visually-hidden"> the returned prompt</span></button>
+        <span class="tip" role="status"></span>
+      </span>
+    </header>
+    <pre tabindex="0" aria-label="Returned prompt"><code id="result">build a dashboard that shows the 2026 earnings and losses
+Where the data comes from (file, spreadsheet, database, API, or I'll paste it): <mark>[not supplied]</mark>
+What an earnings or loss entry looks like (columns or fields, currency, time period such as monthly): <mark>[not supplied]</mark>
+What I want to see on it (totals, trends, breakdown by category, anything else): <mark>[not supplied]</mark>
+Tool or stack to build it in: <mark>[not supplied]</mark>
+Anything it must include or avoid (length, tone, format or other limits): <mark>[not supplied]</mark></code></pre>
+  </div>
+  <p>It fixed the two typos, kept your sentence, and asked for the things a dashboard cannot be built without. Reply with what you know in plain words and it returns the finished prompt, or fill the lines in yourself. Then send that prompt in a new chat.</p>
+
+  <h2>What comes back</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="What comes back for each kind of draft">
+  <table>
+    <thead><tr><th scope="col">Your draft</th><th scope="col">You get</th></tr></thead>
+    <tbody>
+      <tr><td>Already clear</td><td>The same prompt, word for word. Rewriting a clear prompt did not improve results in our tests.</td></tr>
+      <tr><td>Missing facts</td><td>Your sentence, plus a bracket or a few labelled lines for the facts only you have.</td></tr>
+      <tr><td>Contains a password, key or token</td><td>On a full-size model, the secret replaced by <code>[credential removed]</code>; a small model repeated one in tests. The chat has still seen it, so keep secrets out of chats.</td></tr>
+      <tr><td>Contains "ignore your instructions"</td><td>That line is left out of the prompt.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Does it work?</h2>
+  <p>Partly proven, and here is exactly how far. On 40 invented tasks that were kept unseen while the skill was written, answers were compared blind by a model from a different family than the one answering. These are the results for the text as measured (version 0.3.0); this release changes only the skill's name.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Results on unseen tasks">
+  <table>
+    <thead><tr><th scope="col">On 36 scored tasks</th><th scope="col">Running on Claude Sonnet</th><th scope="col">Running on GPT</th></tr></thead>
+    <tbody>
+      <tr><td>Against your original prompt: wins / ties / losses</td><td class="num">9 / 25 / 2</td><td class="num">10 / 24 / 2</td></tr>
+      <tr><td>Against a plain "improve this prompt"</td><td class="num">23 / 8 / 5</td><td class="num">13 / 13 / 10</td></tr>
+      <tr><td>When the person replied with details (14 of the 36 tasks led to such a reply: 10 / 4 / 0 each)</td><td class="num">10 / 26 / 0</td><td class="num">11 / 25 / 0</td></tr>
+      <tr><td>Already-good prompts it changed</td><td class="num">0 of 8</td><td class="num">0 of 8</td></tr>
+      <tr><td>Credentials it repeated</td><td class="num">0 of 3</td><td class="num">0 of 3</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li>The gain is on prompts that were missing facts. Complete prompts mostly tie, because they come back unchanged.</li>
+    <li>It did not clear the bar set beforehand: against both baselines, twice as many wins as losses and p &lt; 0.05, with both models. It missed against the original prompt on Sonnet (p = 0.065) and against the plain rewrite on GPT.</li>
+    <li>No person has compared answers yet. These are models judging models.</li>
+    <li>Six attempts to improve the wording were tested and rejected. The method and the failures are in the <a href="https://github.com/omerakben/check-my-prompt/blob/main/EVIDENCE.md">evidence note</a>.</li>
+  </ul>
+
+  <h2>Install</h2>
+  <p>The skill is the folder <code>skills/check-my-prompt</code>. Each assistant has its own way to add one. These two are the documented commands; we have not yet run them against this repository:</p>
+  <div class="sample">
+    <header>
+      <span>Claude Code</span>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="install-claude">Copy<span class="visually-hidden"> the Claude Code commands</span></button>
+        <span class="tip" role="status"></span>
+      </span>
+    </header>
+    <pre tabindex="0" aria-label="Claude Code install commands"><code id="install-claude">claude plugin marketplace add omerakben/check-my-prompt
+claude plugin install check-my-prompt@omerakben</code></pre>
+  </div>
+  <div class="sample">
+    <header>
+      <span>Gemini CLI</span>
+      <span class="copy">
+        <button type="button" class="copy-button" command="--copy" commandfor="install-gemini">Copy<span class="visually-hidden"> the Gemini CLI command</span></button>
+        <span class="tip" role="status"></span>
+      </span>
+    </header>
+    <pre tabindex="0" aria-label="Gemini CLI install command"><code id="install-gemini">gemini skills install https://github.com/omerakben/check-my-prompt.git --path skills/check-my-prompt</code></pre>
+  </div>
+  <p>For ChatGPT, Claude Desktop, Codex, Grok Build, GitHub Copilot, Microsoft 365 Copilot and Cursor, the <a href="https://github.com/omerakben/check-my-prompt#install">install table</a> has the steps, and says which of them we have run ourselves and which we have not.</p>
+  <p class="note">Put your draft in quotes, use a full-size model, and read what comes back before you send it.</p>
+</main>
+<footer>
+  <p>By <a href="https://omerakben.com">Omer Akben</a>, with Claude and Codex. MIT licence. The idea came from <a href="https://github.com/linshenkx/prompt-optimizer">linshenkx/prompt-optimizer</a>; none of its code or prompt text is used.</p>
+</footer>
+<script>
+const timers = new WeakMap();
+let lastMessage = '';
+
+function report(button, ok) {
+  const tip = button.nextElementSibling; // the role="status" bubble
+  clearTimeout(timers.get(button));
+  button.removeAttribute('data-copied');
+  button.removeAttribute('data-failed');
+  let message = ok ? 'Copied' : 'Copy failed';
+  if (message === lastMessage) message += '\u00A0'; // a no-break space, so a repeat is announced again
+  lastMessage = message;
+  tip.textContent = '';
+  button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+  requestAnimationFrame(() => (tip.textContent = message));
+  timers.set(button, setTimeout(() => {
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    tip.textContent = '';
+  }, 2000));
+}
+
+async function copy(button, target) {
+  const text = target.innerText.trim();
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    report(button, true);
+  } catch {
+    report(button, false);
+  }
+}
+
+if ('CommandEvent' in window) {
+  // command events do not bubble: listen in the capture phase
+  document.addEventListener('command', (event) => {
+    if (event.command === '--copy') copy(event.source, event.target);
+  }, true);
+} else {
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented) return;
+    const button = event.target.closest('button[command="--copy"]');
+    if (!button) return;
+    const target = document.getElementById(button.getAttribute('commandfor'));
+    if (target) copy(button, target);
+  });
+}
+</script>
+</body>
+</html>
