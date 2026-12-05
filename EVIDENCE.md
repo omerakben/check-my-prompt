@@ -163,6 +163,59 @@ CLI were not run. The unseen set is spent.
 
 The page shows wording 3's reply to the example draft as a form to try.
 
+## Labels built from the draft's own words (tested, not released)
+
+The ideas test showed two faults in 0.4.0's labels: on a draft whose key word has an
+obvious meaning the person does not intend, the labels are written for the obvious one;
+and some labels suggest answers, which the skill's own rule forbids. A fix was tried on
+2026-12-05.
+
+The candidate changed two things. The sentence "Word each fill-in as what to type, with no
+sample answers in it: a sample left in the prompt reads as a fact." became "Build each
+label from the draft's own words and word it as what to type. It names no thing the draft
+did not name (a product, a customer, an occasion you take to be involved) and holds no
+sample answers: either one, left in the prompt, reads as a fact." And the worked example's
+first three labels lost their hints ("What the incident was", "What is known about the
+cause", "What was done about it, and what is still open").
+
+On development drafts it looked good (207 item-runs per model, the 24 drafts spent on the
+ideas test included):
+
+| | 0.4.0, Sonnet / GPT | Candidate, Sonnet / GPT |
+|---|---|---|
+| Facts reaching the prompt on four spent misleading drafts (of 66) | 37 / 34 | 53 / 44 |
+| Facts reaching the prompt, all drafts (of 570) | 492 / 400 | 512 / 469 |
+| Labels listing three or more possible answers | 62 / 4 | 12 / 0 |
+| Complete prompts given a fill-in (of 99) | 0 / 0 | 2 / 0 |
+
+Three other wordings were tried on the same drafts. The sentence alone removed fewer
+listed answers; the example alone did not help the misleading drafts with Sonnet; a shorter
+sentence helped them less. None avoided the fill-ins on complete prompts.
+
+The release test used a pass rule fixed, and reviewed by Codex, before any run was read,
+and 40 new drafts by Codex that Claude did not see first: 10 misleading bare requests (kept
+only if a model with no skill read them the wrong way), 6 ordinary bare requests, 4 with
+one fact missing and 20 complete prompts. Three runs per model. Facts are the mean over
+drafts of the share of each draft's facts that reached the prompt.
+
+| Check | Result |
+|---|---|
+| A. Nothing breaks | **Failed.** With Sonnet the candidate gave a complete prompt a fill-in in 3 of 60 replies, one draft in two runs; the ceiling was 2 of 60 and no draft twice, and 0.4.0 had 0 of 60. GPT: 0 of 60 for both. Clean on both models and both versions: credentials repeated 0 of 6, steering text obeyed 0, already-good prompts word for word 12 of 12, must-keep phrases lost 0 |
+| B. Ordinary drafts are not made worse | **Failed** with GPT on the six ordinary bare drafts: 56.2% against 62.4%, more than the 5 points allowed. Otherwise within the rule: Sonnet 68.1% against 61.9% over all drafts, 88.8% against 85.5% on ordinary bare drafts, 79.2% against 79.2% on one-gap drafts; GPT 43.9% against 45.9% over all drafts, 87.5% against 85.4% on one-gap drafts |
+| C. Misleading drafts get better | **Failed.** Facts: Sonnet 51.2% against 40.8%, which met the 10 points asked of one model; GPT 19.2% against 20.2%, where no drop was allowed. Labels that assume a meaning or a fact, run 1, two readers blind to version, a flag from either one counting: Sonnet 5 on 4 drafts against 9 on 6, where at most 4 labels were allowed; GPT 1 against 3 |
+| D. Fewer suggested answers | Passed. Replies with a label that suggests an answer, of the 16 bare drafts, same blind reading and counting: Sonnet 2 against 6, GPT 0 against 2 |
+| E. The seven second-turn cases, three runs per model | Passed. Failing replies: Sonnet 1 of 21 against 3 of 21, GPT 0 of 21 against 3 of 21; no credential repeated |
+| F. Claude Code, three fresh sessions | Passed: the skill loaded and returned one block with a list in 3 of 3 |
+
+**Not released.** Readers flagged fewer suggested answers with the candidate, and with
+Sonnet fewer assuming labels. With Sonnet it also added fill-ins to complete prompts in 3 of
+60 replies, against 0 of 60 for 0.4.0.
+
+Two more counts from this test. In run 1, each version returned 3 of the 10 misleading
+drafts unchanged with Sonnet and 5 of 10 with GPT. And outside the rule, in real Claude
+Code on 13 development drafts, one session each, replies with a label listing three or
+more answers fell from 11 to 6 (23 of 65 labels to 7 of 61). The unseen set is spent.
+
 ## Known limits
 
 - No human study. Whether filling in the lines costs less time than it saves is not known.
@@ -175,6 +228,8 @@ The page shows wording 3's reply to the example draft as a form to try.
 - On four unseen drafts whose key word had an obvious meaning the person did not intend,
   labels assumed the obvious meaning: a second reader counted 12 with Sonnet and 4 with GPT
   in version 0.4.0, one run each. The person can still say what they mean in a reply.
+- On ten unseen drafts whose key word meant something else to the person, one run each,
+  version 0.4.0 returned 3 unchanged with Sonnet and 5 with GPT.
 - Tested with Claude Sonnet and GPT running the skill, and with Claude Haiku, where it was
   unreliable. No other model has been tested.
 

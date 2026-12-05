@@ -100,9 +100,9 @@ python3 -m unittest discover -s tests
 ```
 
 The version lives in `.claude-plugin/plugin.json`. The skill's wording is deliberately
-frozen: six candidate rewrites were tested against it and none was adopted (see the evidence
-note), and one-sentence changes have moved results before. Propose changes with a
-before-and-after test, not with taste.
+frozen: six candidate rewrites, an ideas step and a label fix were tested against it and none
+was adopted (see the evidence note), and one-sentence changes have moved results before.
+Propose changes with a before-and-after test, not with taste.
 
 ## Credits
 
